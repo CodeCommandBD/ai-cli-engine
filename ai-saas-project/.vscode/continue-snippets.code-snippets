@@ -1,0 +1,43 @@
+{
+  "Continue Architect": {
+    "prefix": "/architect",
+    "body": [
+      "Act as a senior architect.",
+      "Feature: ${1:short description}",
+      "",
+      "Constraints:",
+      "- ${2:constraints}",
+      "",
+      "Deliverables:",
+      "1) Architecture design",
+      "2) File structure",
+      "3) Step-by-step plan",
+      "4) Tests and verification steps",
+      "",
+      "Start:"
+    ],
+    "description": "Insert Architect Mode prompt template"
+  },
+  "Continue Build": {
+    "prefix": "/build",
+    "body": [
+      "Implement step from an approved plan.",
+      "Feature: ${1:short description}",
+      "",
+      "Plan: ${2:paste plan or 'Use architectural plan above'}",
+      "",
+      "Start:"
+    ],
+    "description": "Insert Build Mode prompt template"
+  },
+  "Continue Fix": {
+    "prefix": "/fix",
+    "body": [
+      "Find and fix the issue.",
+      "Describe failure or error: ${1:short description}",
+      "",
+      "Start:"
+    ],
+    "description": "Insert Debug/Fix Mode prompt template"
+  }
+}

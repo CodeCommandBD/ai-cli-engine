@@ -1,0 +1,13 @@
+{
+  "continue.pauseCodebaseIndexOnStart": false,
+  "continue.applyEditsAsDiff": true,
+  "continue.enableConsole": true,
+  "continue.enableNextEdit": true,
+  "continue.enableQuickActions": true,
+  "continue.enableTabAutocomplete": true,
+  "continue.pauseTabAutocompleteOnBattery": false,
+  "continue.allowRunCommands": true,
+  "continue.allowWorkspaceEdits": true,
+  "continue.useSemanticSearch": true,
+  "continue.remoteConfigSyncPeriod": 60
+}

@@ -1,0 +1,28 @@
+{
+  "name": "ai-cli-engine",
+  "version": "0.1.0",
+  "description": "Minimal, safe AI CLI engine scaffold",
+  "main": "core/orchestrator.js",
+  "bin": {
+    "ai-cli": "bin/cli.js"
+  },
+  "scripts": {
+    "start": "node bin/cli.js",
+    "test": "node test/run-all.js",
+    "discover": "node -e \"require('./core/discoveryEngine').discover(process.cwd()).then(r=>console.log(JSON.stringify(r,null,2)))\"",
+    "analyze-test": "node test/analyze.test.js"
+  },
+  "dependencies": {
+    "@babel/parser": "^7.22.0",
+    "@babel/traverse": "^7.22.0",
+    "node-fetch": "^2.6.7"
+  },
+  "devDependencies": {
+    "assert": "^2.0.0"
+  },
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14"
+  }
+}

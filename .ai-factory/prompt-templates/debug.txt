@@ -1,0 +1,9 @@
+Act as a Debugger and Reviewer.
+
+1) Reproduce the failure from provided logs/tests.
+2) Provide root-cause analysis.
+3) Produce minimal safe patch.
+4) Add tests that capture the bug.
+
+Prompt:
+Failure description / failing tests: ${failure}

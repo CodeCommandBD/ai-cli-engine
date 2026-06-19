@@ -1,0 +1,9 @@
+/.memory
+node_modules
+npm-debug.log
+dist
+/.env
+
+# Ignore any nested .memory directories (workspace artifacts)
+.memory/
+

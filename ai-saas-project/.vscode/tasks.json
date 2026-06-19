@@ -1,0 +1,30 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start client (Next)",
+      "type": "shell",
+      "command": "npm run dev --prefix client",
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "Start server (dev)",
+      "type": "shell",
+      "command": "npm run dev --prefix server",
+      "presentation": { "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "Run tests",
+      "type": "shell",
+      "command": "npm test",
+      "group": "test"
+    },
+    {
+      "label": "Lint fix",
+      "type": "shell",
+      "command": "npm run lint --prefix client -- --fix || npm run lint --prefix server -- --fix",
+      "problemMatcher": []
+    }
+  ]
+}

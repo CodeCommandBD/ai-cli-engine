@@ -1,0 +1,9 @@
+{
+  "name": "cli-workspace",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "start": "node ai-cli-engine/bin/cli.js",
+    "test": "node ai-cli-engine/bin/cli.js test"
+  }
+}

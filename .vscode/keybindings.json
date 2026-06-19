@@ -1,0 +1,23 @@
+[
+  {
+    "key": "ctrl+shift+a",
+    "command": "editor.action.insertSnippet",
+    "args": {
+      "snippet": "/architect\n\nFeature: ${1:describe feature}\n\nConstraints:\n- ${2:constraints}\n\nDeliverables:\n1) Architecture\n2) File structure\n3) Step-by-step plan\n\n"
+    }
+  },
+  {
+    "key": "ctrl+shift+b",
+    "command": "editor.action.insertSnippet",
+    "args": {
+      "snippet": "/build\n\nFeature: ${1:describe feature}\n\nPlan: ${2:paste plan}\n\n"
+    }
+  },
+  {
+    "key": "ctrl+shift+f",
+    "command": "editor.action.insertSnippet",
+    "args": {
+      "snippet": "/fix\n\nDescribe failure/error: ${1:describe}\n\n"
+    }
+  }
+]
