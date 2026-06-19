@@ -1,6 +1,13 @@
 "use strict";
 
 const { randomBytes } = require('crypto');
+let _defaultMemory = null;
+try {
+  const mm = require('../ai-cli-engine/memory');
+  _defaultMemory = (mm && mm.enabled && mm.defaultMemory) ? mm.defaultMemory : null;
+} catch (e) {
+  _defaultMemory = null;
+}
 
 function _nowMs() { return Date.now(); }
 function _makeId() { return randomBytes(8).toString('hex'); }
@@ -12,6 +19,7 @@ class ObservationHook {
   constructor(opts = {}) {
     this._observations = [];
     this._max = typeof opts.max === 'number' ? opts.max : 2000; // soft cap to avoid runaway growth
+    this._memoryEngine = opts.memoryEngine || _defaultMemory;
   }
 
   _normalize(raw) {
@@ -41,6 +49,17 @@ class ObservationHook {
       };
       this._observations.push(record);
       if (this._observations.length > this._max) this._observations.shift();
+      // non-blocking ingestion into MemoryEngine (if available)
+      try {
+        const mem = this._memoryEngine;
+        if (mem && typeof mem.ingestObservation === 'function') {
+          try {
+            setImmediate(() => {
+              try { mem.ingestObservation(record); } catch (err) { try { console.error && console.error('MemoryEngine.ingestObservation failed', err); } catch (e) {} }
+            });
+          } catch (e) { /* swallow */ }
+        }
+      } catch (e) { /* swallow */ }
       return record;
     } catch (e) {
       return null;

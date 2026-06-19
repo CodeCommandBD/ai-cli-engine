@@ -4,6 +4,11 @@ const EventEmitter = require('events');
 const StateMachine = require('../src/core/state-machine');
 const ToolRouter = require('./ToolRouter');
 const path = require('path');
+let _defaultMemory = null;
+try {
+  const mm = require('../memory');
+  _defaultMemory = (mm && mm.enabled && mm.defaultMemory) ? mm.defaultMemory : null;
+} catch (e) { _defaultMemory = null; }
 
 class Orchestrator extends EventEmitter {
   constructor(opts = {}) {
@@ -13,6 +18,7 @@ class Orchestrator extends EventEmitter {
     this.toolRouter = opts.toolRouter || new ToolRouter({ root: this.root });
     this._lock = false; // simple mutex to ensure single active task
     this.maxRetries = typeof opts.maxRetries === 'number' ? opts.maxRetries : 2;
+    this._memoryEngine = opts.memoryEngine || _defaultMemory;
 
     // re-emit interesting state machine events
     this.stateMachine.on && this.stateMachine.on('transition', (info) => this.emit('state:transition', info));
@@ -67,18 +73,47 @@ class Orchestrator extends EventEmitter {
         });
 
         // orchestrator lifecycle events
-      this.on('task:start', (info) => {
-        hook.addObservation({ type: 'state', state: 'task:start', status: 'running', contextId: (info && info.task && info.task.name) || 'global' });
-      });
-      this.on('task:complete', (info) => {
-        hook.addObservation({ type: 'state', state: 'task:complete', status: 'success', contextId: (info && info.task && info.task.name) || 'global' });
-      });
-      this.on('task:failed', (info) => {
-        hook.addObservation({ type: 'error', state: 'task:failed', status: 'failed', contextId: (info && info.task && info.task.name) || 'global', output: info && info.error });
-      });
-      this.on('retry:attempt', (info) => {
-        hook.addObservation({ type: 'retry', state: 'retry:attempt', status: 'running', contextId: (info && info.step && info.step.contextId) || (info && info.step && info.step.command) || 'global', output: info });
-      });
+        const mem = this._memoryEngine;
+        this.on('task:start', (info) => {
+          try { hook.addObservation({ type: 'state', state: 'task:start', status: 'running', contextId: (info && info.task && info.task.name) || 'global' }); } catch (e) {}
+          if (mem && typeof mem.recordTask === 'function') {
+            try {
+              setImmediate(() => {
+                try { mem.recordTask({ task: (info && info.task) || { name: 'global' }, timestamp: new Date().toISOString(), result: 'started' }); } catch (err) { try { console.error && console.error('MemoryEngine.recordTask failed', err); } catch (e) {} }
+              });
+            } catch (e) {}
+          }
+        });
+        this.on('task:complete', (info) => {
+          try { hook.addObservation({ type: 'state', state: 'task:complete', status: 'success', contextId: (info && info.task && info.task.name) || 'global' }); } catch (e) {}
+          if (mem && typeof mem.recordTask === 'function') {
+            try {
+              setImmediate(() => {
+                try { mem.recordTask({ task: (info && info.task) || { name: 'global' }, timestamp: new Date().toISOString(), result: 'completed', ctx: info && info.ctx }); } catch (err) { try { console.error && console.error('MemoryEngine.recordTask failed', err); } catch (e) {} }
+              });
+            } catch (e) {}
+          }
+        });
+        this.on('task:failed', (info) => {
+          try { hook.addObservation({ type: 'error', state: 'task:failed', status: 'failed', contextId: (info && info.task && info.task.name) || 'global', output: info && info.error }); } catch (e) {}
+          if (mem && typeof mem.recordIssue === 'function') {
+            try {
+              setImmediate(() => {
+                try { mem.recordIssue({ issue: info && info.error ? String(info.error) : 'task failed', severity: 'high', status: 'open', task: info && info.task }); } catch (err) { try { console.error && console.error('MemoryEngine.recordIssue failed', err); } catch (e) {} }
+              });
+            } catch (e) {}
+          }
+        });
+        this.on('retry:attempt', (info) => {
+          try { hook.addObservation({ type: 'retry', state: 'retry:attempt', status: 'running', contextId: (info && info.step && info.step.contextId) || (info && info.step && info.step.command) || 'global', output: info }); } catch (e) {}
+          if (mem && typeof mem.recordFix === 'function') {
+            try {
+              setImmediate(() => {
+                try { mem.recordFix({ issueId: null, fixSummary: `retry attempt: ${JSON.stringify(info)}` }); } catch (err) { try { console.error && console.error('MemoryEngine.recordFix failed', err); } catch (e) {} }
+              });
+            } catch (e) {}
+          }
+        });
 
       // Note: ToolRouter is instrumented directly; do not wrap executeStep here to avoid duplication.
       // Attach hook to the toolRouter instance so tool observations use the same hook
